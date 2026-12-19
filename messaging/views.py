@@ -8,7 +8,7 @@ from django.contrib import messages
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .models import GuestProfile, Conversation, Message
+from .models import GuestProfile, Conversation, Message, ChatRoom, ChatMessage
 
 
 def get_guest(request):
@@ -148,15 +148,63 @@ def inbox(request):
     if not guest:
         return redirect("messaging:join")
 
-    conversations = guest.conversations.prefetch_related(
-        "participants"
-    ).order_by("-updated_at")
+def communities(request):
+    guest = get_guest(request)
 
-    return render(request, "messaging/inbox.html", {
+    if not guest:
+        return redirect("messaging:join")
+
+    student_rooms = ChatRoom.objects.filter(
+        category="students"
+    )
+
+    professional_rooms = ChatRoom.objects.filter(
+        category="professionals"
+    )
+
+    return render(request, "messaging/communities.html", {
         "guest": guest,
-        "conversations": conversations,
+        "student_rooms": student_rooms,
+        "professional_rooms": professional_rooms,
     })
 
+def group_chat(request, room_slug):
+    guest = get_guest(request)
+
+    if not guest:
+        return redirect("messaging:join")
+
+    room = get_object_or_404(
+        ChatRoom,
+        slug=room_slug
+    )
+
+    if request.method == "POST":
+        body = request.POST.get("body", "").strip()
+
+        if body and len(body) <= 2000:
+            ChatMessage.objects.create(
+                room=room,
+                sender=guest,
+                body=body
+            )
+
+        return redirect(
+            "messaging:group_chat",
+            room_slug=room.slug
+        )
+
+    chat_messages = room.messages.select_related(
+        "sender"
+    ).order_by("-created_at")[:100]
+
+    chat_messages = reversed(list(chat_messages))
+
+    return render(request, "messaging/group_chat.html", {
+        "guest": guest,
+        "room": room,
+        "chat_messages": chat_messages,
+    })
 
 def leave(request):
     if request.method == "POST":
@@ -180,3 +228,63 @@ def heartbeat(request):
     guest.save(update_fields=["last_seen"])
 
     return JsonResponse({"status": "online"})
+
+
+def communities(request):
+    guest = get_guest(request)
+
+    if not guest:
+        return redirect("messaging:join")
+
+    student_rooms = ChatRoom.objects.filter(
+        category="students"
+    )
+
+    professional_rooms = ChatRoom.objects.filter(
+        category="professionals"
+    )
+
+    return render(request, "messaging/communities.html", {
+        "guest": guest,
+        "student_rooms": student_rooms,
+        "professional_rooms": professional_rooms,
+    })
+
+
+def group_chat(request, room_slug):
+    guest = get_guest(request)
+
+    if not guest:
+        return redirect("messaging:join")
+
+    room = get_object_or_404(
+        ChatRoom,
+        slug=room_slug
+    )
+
+    if request.method == "POST":
+        body = request.POST.get("body", "").strip()
+
+        if body and len(body) <= 2000:
+            ChatMessage.objects.create(
+                room=room,
+                sender=guest,
+                body=body
+            )
+
+        return redirect(
+            "messaging:group_chat",
+            room_slug=room.slug
+        )
+
+    chat_messages = room.messages.select_related(
+        "sender"
+    ).order_by("-created_at")[:100]
+
+    chat_messages = reversed(list(chat_messages))
+
+    return render(request, "messaging/group_chat.html", {
+        "guest": guest,
+        "room": room,
+        "chat_messages": chat_messages,
+    })

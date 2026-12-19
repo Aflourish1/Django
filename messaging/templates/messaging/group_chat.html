@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ room.name }}</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        .messages {
+            height: 450px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .message {
+            background: #eee;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            max-width: 75%;
+        }
+
+        .mine {
+            background: #d9eaff;
+            margin-left: auto;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #2675d8;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="{% url 'messaging:people' %}">
+        ← Back to Communities
+    </a>
+
+    <h1>{{ room.name }}</h1>
+    <p>{{ room.description }}</p>
+
+    <div class="messages" id="messages">
+
+        {% for message in chat_messages %}
+
+            <div class="message {% if message.sender.id == guest.id %}mine{% endif %}">
+
+                <strong>{{ message.sender.username }}</strong>
+
+                <p>{{ message.body }}</p>
+
+                <small>
+                    {{ message.created_at|date:"M d, H:i" }}
+                </small>
+
+            </div>
+
+        {% empty %}
+
+            <p>No messages yet. Start the conversation!</p>
+
+        {% endfor %}
+
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <input
+            type="text"
+            name="body"
+            placeholder="Write a message..."
+            maxlength="2000"
+            required
+        >
+
+        <button type="submit">Send</button>
+    </form>
+
+</div>
+
+<script>
+    const messageBox = document.getElementById("messages");
+    messageBox.scrollTop = messageBox.scrollHeight;
+</script>
+
+</body>
+</html>

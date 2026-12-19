@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Communities</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .community {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .room {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        .room a {
+            background: #2675d8;
+            color: white;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+        }
+
+        .room p {
+            color: #777;
+            margin-bottom: 0;
+        }
+
+        h1 {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Communities</h1>
+    <p>Welcome, {{ guest.username }}!</p>
+    <p>Choose a community to explore.</p>
+
+    <div class="community">
+        <h2>🎓 Student Community</h2>
+        <p>Connect with other students and discuss school.</p>
+
+        {% for room in student_rooms %}
+            <div class="room">
+                <div>
+                    <strong>{{ room.name }}</strong>
+                    <p>{{ room.description }}</p>
+                </div>
+
+                <a href="{% url 'messaging:group_chat' room.slug %}">
+                    Join
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="community">
+        <h2>💼 Professional Community</h2>
+        <p>Discuss careers, business, and professional topics.</p>
+
+        {% for room in professional_rooms %}
+            <div class="room">
+                <div>
+                    <strong>{{ room.name }}</strong>
+                    <p>{{ room.description }}</p>
+                </div>
+
+                <a href="{% url 'messaging:group_chat' room.slug %}">
+                    Join
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+
+</div>
+</body>
+</html>
